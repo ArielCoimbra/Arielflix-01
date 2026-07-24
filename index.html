@@ -30,13 +30,26 @@
 
   <main class="max-w-6xl mx-auto p-4 space-y-6 mt-2">
 
-    <!-- 1. Dados Gerais da Avaliação -->
+    <!-- 1. Dados do Avaliador e Veículo -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
       <h2 class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-4 flex items-center gap-2">
         <span class="bg-blue-500/20 text-blue-400 w-5 h-5 rounded-full flex items-center justify-center text-[10px]">1</span>
-        Dados do Veículo e Avaliação
+        Informações da Avaliação e Veículo
       </h2>
       
+      <!-- Dados do Avaliador -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 mb-4 border-b border-slate-800/80">
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Nome do Avaliador / Vistoriador</label>
+          <input type="text" id="avaliador_nome" placeholder="Ex: Carlos Eduardo" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white focus:border-blue-500 focus:outline-none">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-400 mb-1">Contato / Telefone do Avaliador</label>
+          <input type="text" id="avaliador_contato" placeholder="(11) 99999-8888" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white focus:border-blue-500 focus:outline-none">
+        </div>
+      </div>
+
+      <!-- Dados do Veículo -->
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
         <div>
           <label class="block text-xs font-medium text-slate-400 mb-1">Marca</label>
@@ -100,7 +113,7 @@
       </div>
     </section>
 
-    <!-- 2. Checklist de Testes Funcionais & Estrutura (Com opção de Foto Dinâmica) -->
+    <!-- 2. Checklist de Testes Funcionais & Estrutura -->
     <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
       <h2 class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-4 flex items-center gap-2">
         <span class="bg-blue-500/20 text-blue-400 w-5 h-5 rounded-full flex items-center justify-center text-[10px]">2</span>
@@ -189,7 +202,7 @@
       { id: 'f_tras', label: 'Traseira 90°' },
       { id: 'f_lat_dir', label: 'Lat. Direita 90°' },
       { id: 'f_lat_esq', label: 'Lat. Esquerda 90°' },
-      { id: 'f_km', label: 'Painel / Odômetro (Ligado)' },
+      { id: 'f_km', label: 'Painel / Odômetro' },
       { id: 'f_motor', label: 'Compartimento Motor' },
       { id: 'f_chassi', label: 'Gravação do Chassi' },
       { id: 'f_vidros', label: 'Gravação de Vidros' }
@@ -228,7 +241,6 @@
           </div>
         </div>
 
-        <!-- Módulo Expansível de Observação + Foto Opcional -->
         <div id="box-obs-${itemId}" class="hidden space-y-2 pt-2 border-t border-slate-800/60">
           <input type="text" placeholder="Digite a observação do item (ex: risco leve, ruído)..." onchange="atualizarObsItem('${itemId}', this.value)" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs text-white focus:outline-none">
           
@@ -314,7 +326,7 @@
       }
     }
 
-    // Função de Adicionar Fotos Extras Dinâmicas
+    // Adicionar Fotos Extras
     let contadorExtra = 0;
     function adicionarFotoExtra() {
       contadorExtra++;
@@ -367,10 +379,14 @@
       if (item) item.obs = val;
     }
 
-    // Geração do PDF
+    // GERAÇÃO DO PDF OTIMIZADA
     function gerarPDF() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF();
+
+      // Coleta dos Campos
+      const avaliadorNome = document.getElementById('avaliador_nome').value || 'Não informado';
+      const avaliadorContato = document.getElementById('avaliador_contato').value || 'Não informado';
 
       const marca = document.getElementById('marca').value || 'N/A';
       const modelo = document.getElementById('modelo').value || 'N/A';
@@ -383,39 +399,44 @@
       const situacao = document.getElementById('situacao-geral').value;
       const observacoes = document.getElementById('observacoes').value || 'Sem observações registradas no ato da avaliação.';
 
-      // Cabeçalho
+      // Header Topo
       doc.setFillColor(15, 23, 42);
-      doc.rect(0, 0, 210, 28, 'F');
+      doc.rect(0, 0, 210, 22, 'F');
       
       doc.setTextColor(255, 255, 255);
-      doc.setFontSize(15);
+      doc.setFontSize(14);
       doc.setFont('helvetica', 'bold');
-      doc.text("RELATÓRIO DE AVALIAÇÃO VEICULAR", 14, 14);
+      doc.text("RELATÓRIO DE AVALIAÇÃO VEICULAR", 14, 12);
       
-      doc.setFontSize(8);
+      doc.setFontSize(7.5);
       doc.setFont('helvetica', 'normal');
-      doc.text(`Data/Hora: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})} | Código: #${Math.floor(100000 + Math.random() * 900000)}`, 14, 21);
+      doc.text(`Data/Hora: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})}`, 14, 18);
+      
+      doc.text(`Avaliador: ${avaliadorNome} | Contato: ${avaliadorContato}`, 196, 18, { align: 'right' });
 
-      // Status Geral
-      if(situacao.includes('CONFORME (SEM')) doc.setTextColor(16, 185, 129);
-      else if(situacao.includes('RESSALVA')) doc.setTextColor(245, 158, 11);
-      else doc.setTextColor(239, 68, 68);
+      // BARRA DE RESULTADO GRANDE NO TOPO
+      let statusBgColor = [16, 185, 129]; // Verde Conforme
+      if (situacao.includes('NÃO CONFORME')) statusBgColor = [239, 68, 68]; // Vermelho
+      else if (situacao.includes('RESSALVA')) statusBgColor = [245, 158, 11]; // Amarelo
 
-      doc.setFontSize(10);
+      doc.setFillColor(statusBgColor[0], statusBgColor[1], statusBgColor[2]);
+      doc.rect(0, 22, 210, 10, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(9);
       doc.setFont('helvetica', 'bold');
-      doc.text(situacao.split(' ')[0], 196, 17, { align: 'right' });
+      doc.text(`RESULTADO DA AVALIAÇÃO: ${situacao}`, 105, 28.5, { align: 'center' });
 
       // Tabela 1: Dados do Veículo
       doc.autoTable({
-        startY: 32,
-        head: [['Marca/Modelo', 'Placa', 'Ano/Mod', 'Cor', 'KM', 'Combustível', 'Cliente']],
+        startY: 34,
+        head: [['Marca / Modelo', 'Placa', 'Ano/Mod', 'Cor', 'KM', 'Combustível', 'Cliente']],
         body: [[`${marca} ${modelo}`, placa, ano, cor, km, combustivel, cliente]],
         theme: 'grid',
         headStyles: { fillStyle: 'F', fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold' },
-        styles: { fontSize: 7.5, cellPadding: 2.5 }
+        styles: { fontSize: 7, cellPadding: 2 }
       });
 
-      // Tabela 2: Resumo do Checklist com Observações
+      // Tabela 2: Checklist
       const checklistTable = Object.keys(dadosChecklist).map(k => {
         const item = dadosChecklist[k];
         const statusTexto = item.status === 'CONFORME' ? 'CONFORME' : `AVARIA / OBS: ${item.obs || 'Ver anexo'}`;
@@ -423,12 +444,12 @@
       });
 
       doc.autoTable({
-        startY: doc.lastAutoTable.finalY + 4,
+        startY: doc.lastAutoTable.finalY + 3,
         head: [['Item Avaliado / Inspeção', 'Status / Observação Específica']],
         body: checklistTable,
         theme: 'striped',
         headStyles: { fillColor: [30, 41, 59], fontStyle: 'bold' },
-        styles: { fontSize: 7.5, cellPadding: 2 },
+        styles: { fontSize: 7, cellPadding: 1.5 },
         didParseCell: function(data) {
           if (data.column.index === 1) {
             if (data.cell.raw.startsWith('CONFORME')) data.cell.styles.textColor = [16, 185, 129];
@@ -439,29 +460,32 @@
       });
 
       // Parecer Final
-      let currentY = doc.lastAutoTable.finalY + 6;
+      let currentY = doc.lastAutoTable.finalY + 5;
       doc.setTextColor(30, 41, 59);
-      doc.setFontSize(9);
+      doc.setFontSize(8.5);
       doc.setFont('helvetica', 'bold');
-      doc.text("PARECER E OBSERVAÇÕES DA AVALIAÇÃO:", 14, currentY);
+      doc.text("PARECER E OBSERVAÇÕES TÉCNICAS:", 14, currentY);
       
-      doc.setFontSize(7.5);
+      doc.setFontSize(7);
       doc.setFont('helvetica', 'normal');
       const lines = doc.splitTextToSize(observacoes, 182);
       doc.text(lines, 14, currentY + 4);
 
-      // --- MÓDULO FOTOGRÁFICO INTELIGENTE ---
-      // Montar lista com todas as fotos presentes
+      // Calcular posição abaixo das observações
+      const alturaObservacoes = lines.length * 3.5;
+      currentY = currentY + 4 + alturaObservacoes + 4;
+
+      // COMPILAÇÃO DAS FOTOS
       const fotosParaPDF = [];
 
-      // 1. Fotos padrão que foram capturadas
+      // 1. Fotos padrão
       fotosPadrao.forEach(item => {
         if (dadosFotosPadrao[item.id]) {
           fotosParaPDF.push({ titulo: item.label, foto: dadosFotosPadrao[item.id], obs: '' });
         }
       });
 
-      // 2. Fotos do checklist (avarias específicas)
+      // 2. Fotos do checklist
       Object.keys(dadosChecklist).forEach(k => {
         const item = dadosChecklist[k];
         if (item.foto) {
@@ -476,58 +500,98 @@
         }
       });
 
+      // SE HOUVER FOTOS: Colocar 2 Fotos Grandes na Página 1
       if (fotosParaPDF.length > 0) {
-        doc.addPage();
-        
-        doc.setFillColor(15, 23, 42);
-        doc.rect(0, 0, 210, 14, 'F');
-        doc.setTextColor(255, 255, 255);
-        doc.setFontSize(9);
+        doc.setFontSize(8);
         doc.setFont('helvetica', 'bold');
-        doc.text(`REGISTROS FOTOGRÁFICOS DO VEÍCULO - PLACA: ${placa}`, 14, 9);
+        doc.setTextColor(30, 41, 59);
+        doc.text("REGISTROS FOTOGRÁFICOS PRINCIPAIS:", 14, currentY);
+        currentY += 3;
 
-        let x = 14;
-        let y = 20;
-        const imgWidth = 58;
-        const imgHeight = 42;
+        const largFotoDestaque = 88;
+        const altFotoDestaque = 65;
 
-        fotosParaPDF.forEach((item, idx) => {
-          // Moldura do Card
-          doc.setDrawColor(220, 220, 220);
-          doc.rect(x, y, imgWidth, imgHeight + (item.obs ? 10 : 5));
-
-          doc.addImage(item.foto, 'JPEG', x + 1, y + 1, imgWidth - 2, imgHeight - 2);
-
-          // Header da Foto
+        // Foto 1
+        if (fotosParaPDF[0]) {
+          const f1 = fotosParaPDF[0];
+          doc.setDrawColor(200, 200, 200);
+          doc.rect(14, currentY, largFotoDestaque, altFotoDestaque + 5);
+          doc.addImage(f1.foto, 'JPEG', 15, currentY + 1, largFotoDestaque - 2, altFotoDestaque - 2);
+          
           doc.setFillColor(30, 41, 59);
-          doc.rect(x, y + imgHeight, imgWidth, 5, 'F');
+          doc.rect(14, currentY + altFotoDestaque, largFotoDestaque, 5, 'F');
           doc.setTextColor(255, 255, 255);
-          doc.setFontSize(6);
+          doc.setFontSize(6.5);
           doc.setFont('helvetica', 'bold');
-          doc.text(item.titulo.toUpperCase(), x + 2, y + imgHeight + 3.5);
+          doc.text(f1.titulo.toUpperCase(), 16, currentY + altFotoDestaque + 3.5);
+        }
 
-          // Texto de Observação
-          if (item.obs) {
-            doc.setTextColor(60, 60, 60);
-            doc.setFontSize(5.5);
-            doc.setFont('helvetica', 'normal');
-            doc.text(`Obs: ${item.obs}`, x + 2, y + imgHeight + 8.5, { maxWidth: imgWidth - 4 });
-          }
+        // Foto 2
+        if (fotosParaPDF[1]) {
+          const f2 = fotosParaPDF[1];
+          doc.setDrawColor(200, 200, 200);
+          doc.rect(108, currentY, largFotoDestaque, altFotoDestaque + 5);
+          doc.addImage(f2.foto, 'JPEG', 109, currentY + 1, largFotoDestaque - 2, altFotoDestaque - 2);
+          
+          doc.setFillColor(30, 41, 59);
+          doc.rect(108, currentY + altFotoDestaque, largFotoDestaque, 5, 'F');
+          doc.setTextColor(255, 255, 255);
+          doc.setFontSize(6.5);
+          doc.setFont('helvetica', 'bold');
+          doc.text(f2.titulo.toUpperCase(), 110, currentY + altFotoDestaque + 3.5);
+        }
 
-          // Ajuste de Grid e Páginas
-          x += imgWidth + 4;
-          if ((idx + 1) % 3 === 0) {
-            x = 14;
-            y += imgHeight + (item.obs ? 15 : 10);
-          }
+        // FOTOS RESTANTES (Página 2 em diante)
+        if (fotosParaPDF.length > 2) {
+          doc.addPage();
+          
+          doc.setFillColor(15, 23, 42);
+          doc.rect(0, 0, 210, 14, 'F');
+          doc.setTextColor(255, 255, 255);
+          doc.setFontSize(8.5);
+          doc.setFont('helvetica', 'bold');
+          doc.text(`ANEXO FOTOGRÁFICO COMPLEMENTAR - PLACA: ${placa}`, 14, 9);
 
-          // Se estourar a página, add outra
-          if (y > 250 && idx < fotosParaPDF.length - 1) {
-            doc.addPage();
-            y = 20;
-            x = 14;
+          let x = 14;
+          let y = 20;
+          const imgWidth = 58;
+          const imgHeight = 42;
+
+          for (let i = 2; i < fotosParaPDF.length; i++) {
+            const item = fotosParaPDF[i];
+
+            doc.setDrawColor(220, 220, 220);
+            doc.rect(x, y, imgWidth, imgHeight + (item.obs ? 9 : 5));
+
+            doc.addImage(item.foto, 'JPEG', x + 1, y + 1, imgWidth - 2, imgHeight - 2);
+
+            doc.setFillColor(30, 41, 59);
+            doc.rect(x, y + imgHeight, imgWidth, 5, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(6);
+            doc.setFont('helvetica', 'bold');
+            doc.text(item.titulo.toUpperCase(), x + 2, y + imgHeight + 3.5);
+
+            if (item.obs) {
+              doc.setTextColor(60, 60, 60);
+              doc.setFontSize(5.5);
+              doc.setFont('helvetica', 'normal');
+              doc.text(`Obs: ${item.obs}`, x + 2, y + imgHeight + 8, { maxWidth: imgWidth - 4 });
+            }
+
+            x += imgWidth + 4;
+            if ((i - 1) % 3 === 0) {
+              x = 14;
+              y += imgHeight + (item.obs ? 14 : 10);
+            }
+
+            if (y > 250 && i < fotosParaPDF.length - 1) {
+              doc.addPage();
+              y = 20;
+              x = 14;
+            }
           }
-        });
+        }
       }
 
       // Salvar PDF
