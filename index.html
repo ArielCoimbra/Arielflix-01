@@ -3,627 +3,118 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Sistema Dinâmico de Avaliação Veicular</title>
-  
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- jsPDF e AutoTable -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+  <title>Extrator de Fotos de Laudos - Ariel Unidas</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f4f6f9; }
+    .card { border: none; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); }
+    textarea { font-family: monospace; font-size: 0.9rem; }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans pb-28">
-
-  <!-- Header -->
-  <header class="bg-slate-900 border-b border-slate-800 p-4 sticky top-0 z-50 shadow-md">
-    <div class="max-w-6xl mx-auto flex justify-between items-center">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 bg-blue-600 rounded-xl flex items-center justify-center font-black text-white text-lg shadow-lg shadow-blue-500/30">A</div>
-        <div>
-          <h1 class="text-base font-bold tracking-wide text-white leading-none">AUTOEVAL <span class="text-blue-500 text-xs">PRO</span></h1>
-          <span class="text-[10px] text-slate-400">Avaliação Técnica e Estética Veicular</span>
-        </div>
+<body class="py-4">
+  <div class="container" style="max-width: 820px;">
+    <div class="card p-4">
+      <div class="d-flex justify-content-between align-items-center mb-1">
+        <h4 class="mb-0 fw-bold">Extrator Automático de Laudos Cautelares</h4>
+        <span class="badge bg-dark">Ariel Unidas</span>
       </div>
-      <span class="text-xs bg-blue-500/10 text-blue-400 border border-blue-500/20 px-3 py-1 rounded-full font-medium">Modo Vistoriador</span>
-    </div>
-  </header>
+      <p class="text-muted small mb-3">
+        Cole um ou mais links de laudos (um por linha). O sistema identifica a placa, cria a pasta no Google Drive e salva todas as fotos automaticamente.
+      </p>
 
-  <main class="max-w-6xl mx-auto p-4 space-y-6 mt-2">
-
-    <!-- 1. Dados do Avaliador e Veículo -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-      <h2 class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-        <span class="bg-blue-500/20 text-blue-400 w-5 h-5 rounded-full flex items-center justify-center text-[10px]">1</span>
-        Informações da Avaliação e Veículo
-      </h2>
-      
-      <!-- Dados do Avaliador -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pb-4 mb-4 border-b border-slate-800/80">
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1">Nome do Avaliador / Vistoriador</label>
-          <input type="text" id="avaliador_nome" placeholder="Ex: Carlos Eduardo" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white focus:border-blue-500 focus:outline-none">
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1">Contato / Telefone do Avaliador</label>
-          <input type="text" id="avaliador_contato" placeholder="(11) 99999-8888" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white focus:border-blue-500 focus:outline-none">
-        </div>
+      <div class="mb-3">
+        <label for="listaLinks" class="form-label fw-semibold">Links dos Laudos (1 por linha):</label>
+        <textarea id="listaLinks" class="form-control" rows="6" placeholder="https://sv8.supervisao.com/Laudo/ImprimirFixo?IdLaudo=7272506E-D9AD-49CA-AF10-4B50018676DD&#10;https://sv8.supervisao.com/Laudo/ImprimirFixo?IdLaudo=..."></textarea>
       </div>
 
-      <!-- Dados do Veículo -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1">Marca</label>
-          <select id="marca" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white focus:border-blue-500 focus:outline-none">
-            <option value="">Selecione...</option>
-            <option value="FORD">FORD</option>
-            <option value="VOLKSWAGEN">VOLKSWAGEN</option>
-            <option value="CHEVROLET">CHEVROLET</option>
-            <option value="FIAT">FIAT</option>
-            <option value="TOYOTA">TOYOTA</option>
-            <option value="HONDA">HONDA</option>
-            <option value="HYUNDAI">HYUNDAI</option>
-            <option value="RENAULT">RENAULT</option>
-            <option value="JEEP">JEEP</option>
-            <option value="NISSAN">NISSAN</option>
-            <option value="RAM">RAM</option>
-            <option value="BMW">BMW</option>
-            <option value="MERCEDES-BENZ">MERCEDES-BENZ</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1">Modelo / Versão</label>
-          <input type="text" id="modelo" placeholder="Ex: RANGER LIMITED 3.2" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white focus:border-blue-500 focus:outline-none">
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1">Placa</label>
-          <input type="text" id="placa" placeholder="SES4G11" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white uppercase focus:border-blue-500 focus:outline-none">
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1">Ano Fab / Mod</label>
-          <input type="text" id="ano" placeholder="2023/2023" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white focus:border-blue-500 focus:outline-none">
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1">Cor</label>
-          <input type="text" id="cor" placeholder="BRANCA" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white focus:border-blue-500 focus:outline-none">
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1">Quilometragem (KM)</label>
-          <input type="text" id="km" placeholder="89744" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white focus:border-blue-500 focus:outline-none">
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1">Combustível</label>
-          <select id="combustivel" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white focus:border-blue-500 focus:outline-none">
-            <option value="DIESEL">DIESEL</option>
-            <option value="FLEX">FLEX</option>
-            <option value="GASOLINA">GASOLINA</option>
-            <option value="ELÉTRICO / HÍBRIDO">ELÉTRICO / HÍBRIDO</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1">Cliente / Solicitante</label>
-          <input type="text" id="cliente" placeholder="Ex: UNIDAS / PARTICULAR" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white focus:border-blue-500 focus:outline-none">
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. Checklist de Testes Funcionais & Estrutura -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-      <h2 class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-        <span class="bg-blue-500/20 text-blue-400 w-5 h-5 rounded-full flex items-center justify-center text-[10px]">2</span>
-        Status dos Itens e Acessórios
-      </h2>
-
-      <div class="space-y-3" id="checklist-container">
-        <!-- Itens injetados via JS -->
-      </div>
-    </section>
-
-    <!-- 3. Fotos Guiadas Padrão -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-      <div class="flex justify-between items-center mb-4">
-        <h2 class="text-xs font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2">
-          <span class="bg-blue-500/20 text-blue-400 w-5 h-5 rounded-full flex items-center justify-center text-[10px]">3</span>
-          Registros Fotográficos Principais
-        </h2>
-        <span class="text-[11px] text-slate-500">Toque para ativar a câmera</span>
-      </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3" id="grid-fotos-padrao">
-        <!-- Slots de fotos padrão criados via JS -->
-      </div>
-    </section>
-
-    <!-- 4. Fotos Adicionais Ilimitadas -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-      <div class="flex justify-between items-center mb-4">
-        <h2 class="text-xs font-bold text-blue-400 uppercase tracking-wider flex items-center gap-2">
-          <span class="bg-blue-500/20 text-blue-400 w-5 h-5 rounded-full flex items-center justify-center text-[10px]">4</span>
-          Fotos Adicionais / Avarias Extras
-        </h2>
-        <button type="button" onclick="adicionarFotoExtra()" class="bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold py-1.5 px-3 rounded-lg shadow transition flex items-center gap-1">
-          <span>+ Tirar Outra Foto</span>
-        </button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" id="container-fotos-extras">
-        <!-- Fotos adicionais aparecem aqui -->
-      </div>
-    </section>
-
-    <!-- 5. Resumo e Parecer do Avaliador -->
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
-      <h2 class="text-xs font-bold text-blue-400 uppercase tracking-wider mb-4 flex items-center gap-2">
-        <span class="bg-blue-500/20 text-blue-400 w-5 h-5 rounded-full flex items-center justify-center text-[10px]">5</span>
-        Parecer Geral de Avaliação
-      </h2>
-
-      <div class="space-y-4">
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1">Situação Geral do Veículo</label>
-          <select id="situacao-geral" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm font-bold text-white focus:outline-none">
-            <option value="CONFORME (SEM APONTAMENTOS)" class="text-emerald-400">CONFORME (SEM APONTAMENTOS)</option>
-            <option value="NÃO CONFORME (POSSUI AVARIAS / PENDÊNCIAS)" class="text-red-400">NÃO CONFORME (POSSUI AVARIAS / PENDÊNCIAS)</option>
-            <option value="RESSALVA TÉCNICA (OBSERVAÇÕES ESTÉTICAS)" class="text-amber-400">RESSALVA TÉCNICA (OBSERVAÇÕES ESTÉTICAS)</option>
-          </select>
-        </div>
-
-        <div>
-          <label class="block text-xs font-medium text-slate-400 mb-1">Observações Detalhadas do Avaliador</label>
-          <textarea id="observacoes" rows="3" placeholder="Apontamentos de pintura, arranhões, ausência de chave reserva, vidros trocados, TWI dos pneus, etc..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-sm text-white focus:border-blue-500 focus:outline-none"></textarea>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- Barra de Ação Fixo no Rodapé -->
-  <div class="fixed bottom-0 left-0 right-0 bg-slate-950/90 backdrop-blur border-t border-slate-800 p-4 z-40">
-    <div class="max-w-6xl mx-auto flex justify-end">
-      <button onclick="gerarPDF()" class="w-full sm:w-auto bg-blue-600 hover:bg-blue-500 text-white font-bold py-3 px-8 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-sm">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-        </svg>
-        Gerar Relatório de Avaliação (PDF)
+      <button id="btnProcessar" class="btn btn-primary w-100 fw-semibold py-2" onclick="processarLote()">
+        Extrair Fotos e Salvar no Google Drive
       </button>
+
+      <div id="areaStatus" class="mt-4 d-none">
+        <h6 class="fw-bold mb-2">Resultado do Processamento:</h6>
+        <div id="listaResultados" class="list-group"></div>
+      </div>
     </div>
   </div>
 
   <script>
-    // FUNÇÃO QUE PROCESSA A FOTO, CORRIGE ORIENTAÇÃO E FORÇA O FORMATO VERTICAL (EM PÉ)
-    function processarImagemVertical(file, callback) {
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d');
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwbgIopm1hhghpTfnFR7STzeMsjWxXs26NPOnSfN15vjMXk7__d8gkpK0KBlmNje5T92Q/exec";
 
-          // Caso a foto venha na horizontal (largura maior que altura), nós rotacionamos em 90 graus
-          if (img.width > img.height) {
-            canvas.width = img.height;
-            canvas.height = img.width;
-            
-            ctx.translate(canvas.width / 2, canvas.height / 2);
-            ctx.rotate(90 * Math.PI / 180);
-            ctx.drawImage(img, -img.width / 2, -img.height / 2);
-          } else {
-            // Foto já está em pé
-            canvas.width = img.width;
-            canvas.height = img.height;
-            ctx.drawImage(img, 0, 0);
-          }
+    async function processarLote() {
+      const texto = document.getElementById("listaLinks").value;
+      const links = texto.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
 
-          // Converte para base64 com compressão
-          const dataURL = canvas.toDataURL('image/jpeg', 0.85);
-          callback(dataURL);
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
+      if (links.length === 0) {
+        alert("Cole pelo menos um link de laudo.");
+        return;
+      }
 
-    // Lista de Fotos Padrão Requeridas
-    const fotosPadrao = [
-      { id: 'f_frente', label: 'Frente 90°' },
-      { id: 'f_tras', label: 'Traseira 90°' },
-      { id: 'f_lat_dir', label: 'Lat. Direita 90°' },
-      { id: 'f_lat_esq', label: 'Lat. Esquerda 90°' },
-      { id: 'f_km', label: 'Painel / Odômetro' },
-      { id: 'f_motor', label: 'Compartimento Motor' },
-      { id: 'f_chassi', label: 'Gravação do Chassi' },
-      { id: 'f_vidros', label: 'Gravação de Vidros' }
-    ];
+      const btn = document.getElementById("btnProcessar");
+      const areaStatus = document.getElementById("areaStatus");
+      const listaResultados = document.getElementById("listaResultados");
 
-    // Lista de Itens do Checklist
-    const itensChecklist = [
-      'Funcionamento do Motor e Câmbio',
-      'Painel de Instrumentos / Odômetro',
-      'Ar Condicionado e Ventilação',
-      'Multimídia / Rádio / Som',
-      'Chassi e Gravações de Vidro',
-      'Estrutura (Longarinas e Torres)',
-      'Pneus e Estepe (Banda TWI)',
-      'Estética / Pintura / Funilaria'
-    ];
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Processando ${links.length} laudo(s)...`;
+      areaStatus.classList.remove("d-none");
+      listaResultados.innerHTML = "";
 
-    const dadosFotosPadrao = {};
-    const dadosChecklist = {};
-    const fotosExtrasArray = [];
+      for (let i = 0; i < links.length; i++) {
+        const urlAtual = links[i];
+        const itemId = "res_" + i;
 
-    // Renderizar Checklist
-    const checklistContainer = document.getElementById('checklist-container');
-    itensChecklist.forEach((item, index) => {
-      const itemId = `item_ck_${index}`;
-      dadosChecklist[itemId] = { nome: item, status: 'CONFORME', obs: '', foto: null };
-      
-      const div = document.createElement('div');
-      div.className = 'bg-slate-950 p-3 rounded-xl border border-slate-800/80 space-y-3';
-      div.innerHTML = `
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-medium text-slate-300 truncate">${item}</span>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" onclick="setStatusItem('${itemId}', 'CONFORME', this)" class="btn-ck-${itemId} text-[10px] px-2.5 py-1 rounded-lg font-bold bg-emerald-600 text-white border border-emerald-500">OK</button>
-            <button type="button" onclick="setStatusItem('${itemId}', 'AVARIA/OBS', this)" class="btn-ck-${itemId} text-[10px] px-2.5 py-1 rounded-lg font-bold bg-slate-800 text-slate-400 border border-slate-700">Obs / Avaria</button>
-          </div>
-        </div>
-
-        <div id="box-obs-${itemId}" class="hidden space-y-2 pt-2 border-t border-slate-800/60">
-          <input type="text" placeholder="Digite a observação do item (ex: risco leve, ruído)..." onchange="atualizarObsItem('${itemId}', this.value)" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs text-white focus:outline-none">
-          
-          <div class="flex items-center gap-3">
-            <div class="relative bg-slate-900 border border-dashed border-slate-700 rounded-lg px-3 py-2 text-center flex-grow cursor-pointer flex items-center justify-center gap-2">
-              <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h0.93a2 2 0 001.664-.89l0.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l0.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path></svg>
-              <span id="label-foto-${itemId}" class="text-[11px] text-slate-400 font-medium">Foto do Item (Opcional)</span>
-              <input type="file" accept="image/*" capture="environment" onchange="capturarFotoItem(event, '${itemId}')" class="absolute inset-0 opacity-0 cursor-pointer">
+        listaResultados.innerHTML += `
+          <div id="${itemId}" class="list-group-item d-flex justify-content-between align-items-center">
+            <div class="text-truncate me-3" style="max-width: 75%;">
+              <small class="text-muted d-block text-truncate">${urlAtual}</small>
+              <span class="fw-semibold text-secondary">Lendo laudo e extraindo fotos...</span>
             </div>
-            <div id="preview-foto-${itemId}" class="w-10 h-10 bg-slate-900 border border-slate-800 rounded-lg hidden overflow-hidden shrink-0"></div>
+            <span class="spinner-border spinner-border-sm text-primary"></span>
           </div>
-        </div>
-      `;
-      checklistContainer.appendChild(div);
-    });
+        `;
 
-    function setStatusItem(id, status, btn) {
-      dadosChecklist[id].status = status;
-      const parent = btn.parentElement;
-      const buttons = parent.querySelectorAll(`.btn-ck-${id}`);
-      const boxObs = document.getElementById(`box-obs-${id}`);
-      
-      buttons.forEach(b => {
-        b.className = `btn-ck-${id} text-[10px] px-2.5 py-1 rounded-lg font-bold bg-slate-800 text-slate-400 border border-slate-700`;
-      });
+        try {
+          const resp = await fetch(WEB_APP_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ links: [urlAtual] })
+          });
 
-      if (status === 'CONFORME') {
-        btn.className = `btn-ck-${id} text-[10px] px-2.5 py-1 rounded-lg font-bold bg-emerald-600 text-white border border-emerald-500`;
-        boxObs.classList.add('hidden');
-      } else {
-        btn.className = `btn-ck-${id} text-[10px] px-2.5 py-1 rounded-lg font-bold bg-amber-600 text-white border border-amber-500`;
-        boxObs.classList.remove('hidden');
-      }
-    }
+          const data = await resp.json();
+          const itemEl = document.getElementById(itemId);
 
-    function atualizarObsItem(id, val) {
-      dadosChecklist[id].obs = val;
-    }
-
-    function capturarFotoItem(event, id) {
-      const file = event.target.files[0];
-      if (file) {
-        processarImagemVertical(file, function(imgBase64) {
-          dadosChecklist[id].foto = imgBase64;
-          const label = document.getElementById(`label-foto-${id}`);
-          const prev = document.getElementById(`preview-foto-${id}`);
-          label.innerText = "Foto Anexada ✔";
-          label.classList.add("text-emerald-400");
-          prev.innerHTML = `<img src="${imgBase64}" class="w-full h-full object-cover">`;
-          prev.classList.remove('hidden');
-        });
-      }
-    }
-
-    // Renderizar Slots de Fotos Padrão
-    const gridPadrao = document.getElementById('grid-fotos-padrao');
-    fotosPadrao.forEach(item => {
-      const card = document.createElement('div');
-      card.className = 'bg-slate-950 border border-slate-800 rounded-xl p-2 flex flex-col gap-1.5';
-      card.innerHTML = `
-        <span class="text-[10px] font-bold text-slate-400 uppercase truncate">${item.label}</span>
-        <div class="relative h-28 bg-slate-900 rounded-lg border border-dashed border-slate-800 flex flex-col items-center justify-center overflow-hidden" id="preview-${item.id}">
-          <svg class="w-5 h-5 text-slate-600 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h0.93a2 2 0 001.664-.89l0.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l0.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path></svg>
-          <span class="text-[10px] text-slate-500">Capturar</span>
-          <input type="file" accept="image/*" capture="environment" onchange="capturarFotoPadrao(event, '${item.id}')" class="absolute inset-0 opacity-0 cursor-pointer">
-        </div>
-      `;
-      gridPadrao.appendChild(card);
-    });
-
-    function capturarFotoPadrao(event, id) {
-      const file = event.target.files[0];
-      if (file) {
-        processarImagemVertical(file, function(imgBase64) {
-          dadosFotosPadrao[id] = imgBase64;
-          const container = document.getElementById(`preview-${id}`);
-          container.innerHTML = `<img src="${imgBase64}" class="w-full h-full object-cover">`;
-        });
-      }
-    }
-
-    // Adicionar Fotos Extras
-    let contadorExtra = 0;
-    function adicionarFotoExtra() {
-      contadorExtra++;
-      const extraId = `extra_${contadorExtra}_${Date.now()}`;
-      const objExtra = { id: extraId, foto: null, obs: '' };
-      fotosExtrasArray.push(objExtra);
-
-      const container = document.getElementById('container-fotos-extras');
-      const card = document.createElement('div');
-      card.id = `card-extra-${extraId}`;
-      card.className = 'bg-slate-950 border border-slate-800 rounded-xl p-3 flex flex-col gap-2 relative';
-      card.innerHTML = `
-        <button type="button" onclick="removerFotoExtra('${extraId}')" class="absolute top-2 right-2 bg-red-600/80 hover:bg-red-600 text-white rounded-full p-1 text-xs z-10">✕</button>
-        <span class="text-[10px] font-bold text-slate-400 uppercase">Foto Adicional #${contadorExtra}</span>
-        
-        <div class="relative h-32 bg-slate-900 rounded-lg border border-dashed border-slate-800 flex flex-col items-center justify-center overflow-hidden" id="preview-${extraId}">
-          <svg class="w-6 h-6 text-slate-600 mb-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h0.93a2 2 0 001.664-.89l0.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l0.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path></svg>
-          <span class="text-xs text-slate-500">Toque para tirar foto</span>
-          <input type="file" accept="image/*" capture="environment" onchange="capturarFotoExtra(event, '${extraId}')" class="absolute inset-0 opacity-0 cursor-pointer">
-        </div>
-
-        <input type="text" placeholder="Observação desta foto..." onchange="atualizarObsExtra('${extraId}', this.value)" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs text-white focus:outline-none">
-      `;
-      container.appendChild(card);
-    }
-
-    function removerFotoExtra(id) {
-      const idx = fotosExtrasArray.findIndex(item => item.id === id);
-      if (idx !== -1) fotosExtrasArray.splice(idx, 1);
-      const card = document.getElementById(`card-extra-${id}`);
-      if (card) card.remove();
-    }
-
-    function capturarFotoExtra(event, id) {
-      const file = event.target.files[0];
-      if (file) {
-        processarImagemVertical(file, function(imgBase64) {
-          const item = fotosExtrasArray.find(x => x.id === id);
-          if (item) item.foto = imgBase64;
-          const container = document.getElementById(`preview-${id}`);
-          container.innerHTML = `<img src="${imgBase64}" class="w-full h-full object-cover">`;
-        });
-      }
-    }
-
-    function atualizarObsExtra(id, val) {
-      const item = fotosExtrasArray.find(x => x.id === id);
-      if (item) item.obs = val;
-    }
-
-    // GERAÇÃO DO PDF OTIMIZADA
-    function gerarPDF() {
-      const { jsPDF } = window.jspdf;
-      const doc = new jsPDF();
-
-      // Coleta dos Campos
-      const avaliadorNome = document.getElementById('avaliador_nome').value || 'Não informado';
-      const avaliadorContato = document.getElementById('avaliador_contato').value || 'Não informado';
-
-      const marca = document.getElementById('marca').value || 'N/A';
-      const modelo = document.getElementById('modelo').value || 'N/A';
-      const placa = (document.getElementById('placa').value || 'SEM-PLACA').toUpperCase();
-      const ano = document.getElementById('ano').value || 'N/A';
-      const cor = document.getElementById('cor').value || 'N/A';
-      const km = document.getElementById('km').value || 'N/A';
-      const combustivel = document.getElementById('combustivel').value;
-      const cliente = document.getElementById('cliente').value || 'N/A';
-      const situacao = document.getElementById('situacao-geral').value;
-      const observacoes = document.getElementById('observacoes').value || 'Sem observações registradas no ato da avaliação.';
-
-      // Header Topo
-      doc.setFillColor(15, 23, 42);
-      doc.rect(0, 0, 210, 22, 'F');
-      
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(14);
-      doc.setFont('helvetica', 'bold');
-      doc.text("RELATÓRIO DE AVALIAÇÃO VEICULAR", 14, 12);
-      
-      doc.setFontSize(7.5);
-      doc.setFont('helvetica', 'normal');
-      doc.text(`Data/Hora: ${new Date().toLocaleDateString('pt-BR')} ${new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute:'2-digit'})}`, 14, 18);
-      
-      doc.text(`Avaliador: ${avaliadorNome} | Contato: ${avaliadorContato}`, 196, 18, { align: 'right' });
-
-      // BARRA DE RESULTADO GRANDE NO TOPO
-      let statusBgColor = [16, 185, 129]; // Verde Conforme
-      if (situacao.includes('NÃO CONFORME')) statusBgColor = [239, 68, 68]; // Vermelho
-      else if (situacao.includes('RESSALVA')) statusBgColor = [245, 158, 11]; // Amarelo
-
-      doc.setFillColor(statusBgColor[0], statusBgColor[1], statusBgColor[2]);
-      doc.rect(0, 22, 210, 10, 'F');
-      doc.setTextColor(255, 255, 255);
-      doc.setFontSize(9);
-      doc.setFont('helvetica', 'bold');
-      doc.text(`RESULTADO DA AVALIAÇÃO: ${situacao}`, 105, 28.5, { align: 'center' });
-
-      // Tabela 1: Dados do Veículo
-      doc.autoTable({
-        startY: 34,
-        head: [['Marca / Modelo', 'Placa', 'Ano/Mod', 'Cor', 'KM', 'Combustível', 'Cliente']],
-        body: [[`${marca} ${modelo}`, placa, ano, cor, km, combustivel, cliente]],
-        theme: 'grid',
-        headStyles: { fillStyle: 'F', fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold' },
-        styles: { fontSize: 7, cellPadding: 2 }
-      });
-
-      // Tabela 2: Checklist
-      const checklistTable = Object.keys(dadosChecklist).map(k => {
-        const item = dadosChecklist[k];
-        const statusTexto = item.status === 'CONFORME' ? 'CONFORME' : `AVARIA / OBS: ${item.obs || 'Ver anexo'}`;
-        return [item.nome, statusTexto];
-      });
-
-      doc.autoTable({
-        startY: doc.lastAutoTable.finalY + 3,
-        head: [['Item Avaliado / Inspeção', 'Status / Observação Específica']],
-        body: checklistTable,
-        theme: 'striped',
-        headStyles: { fillColor: [30, 41, 59], fontStyle: 'bold' },
-        styles: { fontSize: 7, cellPadding: 1.5 },
-        didParseCell: function(data) {
-          if (data.column.index === 1) {
-            if (data.cell.raw.startsWith('CONFORME')) data.cell.styles.textColor = [16, 185, 129];
-            else data.cell.styles.textColor = [245, 158, 11];
-            data.cell.styles.fontStyle = 'bold';
+          if (data.ok && data.resultados && data.resultados[0].status === "sucesso") {
+            const r = data.resultados[0];
+            itemEl.innerHTML = `
+              <div>
+                <span class="badge bg-success me-2">Placa: ${r.placa}</span>
+                <span class="fw-semibold">${r.totalFotos} foto(s) salva(s)</span>
+                <small class="text-muted d-block text-truncate" style="max-width: 480px;">${urlAtual}</small>
+              </div>
+              <a href="${r.pastaUrl}" target="_blank" class="btn btn-sm btn-outline-success">Abrir Pasta</a>
+            `;
+          } else {
+            const msgErro = (data.resultados && data.resultados[0].mensagem) || data.erro || "Erro desconhecido";
+            itemEl.innerHTML = `
+              <div>
+                <span class="badge bg-danger me-2">Falha</span>
+                <span class="text-danger small">${msgErro}</span>
+                <small class="text-muted d-block text-truncate" style="max-width: 480px;">${urlAtual}</small>
+              </div>
+            `;
           }
-        }
-      });
-
-      // Parecer Final
-      let currentY = doc.lastAutoTable.finalY + 5;
-      doc.setTextColor(30, 41, 59);
-      doc.setFontSize(8.5);
-      doc.setFont('helvetica', 'bold');
-      doc.text("PARECER E OBSERVAÇÕES TÉCNICAS:", 14, currentY);
-      
-      doc.setFontSize(7);
-      doc.setFont('helvetica', 'normal');
-      const lines = doc.splitTextToSize(observacoes, 182);
-      doc.text(lines, 14, currentY + 4);
-
-      // Calcular posição abaixo das observações
-      const alturaObservacoes = lines.length * 3.5;
-      currentY = currentY + 4 + alturaObservacoes + 4;
-
-      // COMPILAÇÃO DAS FOTOS
-      const fotosParaPDF = [];
-
-      // 1. Fotos padrão
-      fotosPadrao.forEach(item => {
-        if (dadosFotosPadrao[item.id]) {
-          fotosParaPDF.push({ titulo: item.label, foto: dadosFotosPadrao[item.id], obs: '' });
-        }
-      });
-
-      // 2. Fotos do checklist
-      Object.keys(dadosChecklist).forEach(k => {
-        const item = dadosChecklist[k];
-        if (item.foto) {
-          fotosParaPDF.push({ titulo: `AVARIA: ${item.nome}`, foto: item.foto, obs: item.obs || 'Sem detalhes' });
-        }
-      });
-
-      // 3. Fotos extras
-      fotosExtrasArray.forEach((item, idx) => {
-        if (item.foto) {
-          fotosParaPDF.push({ titulo: `FOTO EXTRA #${idx + 1}`, foto: item.foto, obs: item.obs || 'Sem detalhes' });
-        }
-      });
-
-      // SE HOUVER FOTOS: Colocar 2 Fotos Grandes na Página 1
-      if (fotosParaPDF.length > 0) {
-        doc.setFontSize(8);
-        doc.setFont('helvetica', 'bold');
-        doc.setTextColor(30, 41, 59);
-        doc.text("REGISTROS FOTOGRÁFICOS PRINCIPAIS:", 14, currentY);
-        currentY += 3;
-
-        // Proporções verticais ajustadas
-        const largFotoDestaque = 65;
-        const altFotoDestaque = 80;
-
-        // Foto 1
-        if (fotosParaPDF[0]) {
-          const f1 = fotosParaPDF[0];
-          doc.setDrawColor(200, 200, 200);
-          doc.rect(25, currentY, largFotoDestaque, altFotoDestaque + 5);
-          doc.addImage(f1.foto, 'JPEG', 26, currentY + 1, largFotoDestaque - 2, altFotoDestaque - 2);
-          
-          doc.setFillColor(30, 41, 59);
-          doc.rect(25, currentY + altFotoDestaque, largFotoDestaque, 5, 'F');
-          doc.setTextColor(255, 255, 255);
-          doc.setFontSize(6.5);
-          doc.setFont('helvetica', 'bold');
-          doc.text(f1.titulo.toUpperCase(), 27, currentY + altFotoDestaque + 3.5);
-        }
-
-        // Foto 2
-        if (fotosParaPDF[1]) {
-          const f2 = fotosParaPDF[1];
-          doc.setDrawColor(200, 200, 200);
-          doc.rect(118, currentY, largFotoDestaque, altFotoDestaque + 5);
-          doc.addImage(f2.foto, 'JPEG', 119, currentY + 1, largFotoDestaque - 2, altFotoDestaque - 2);
-          
-          doc.setFillColor(30, 41, 59);
-          doc.rect(118, currentY + altFotoDestaque, largFotoDestaque, 5, 'F');
-          doc.setTextColor(255, 255, 255);
-          doc.setFontSize(6.5);
-          doc.setFont('helvetica', 'bold');
-          doc.text(f2.titulo.toUpperCase(), 120, currentY + altFotoDestaque + 3.5);
-        }
-
-        // FOTOS RESTANTES (Página 2 em diante)
-        if (fotosParaPDF.length > 2) {
-          doc.addPage();
-          
-          doc.setFillColor(15, 23, 42);
-          doc.rect(0, 0, 210, 14, 'F');
-          doc.setTextColor(255, 255, 255);
-          doc.setFontSize(8.5);
-          doc.setFont('helvetica', 'bold');
-          doc.text(`ANEXO FOTOGRÁFICO COMPLEMENTAR - PLACA: ${placa}`, 14, 9);
-
-          let x = 14;
-          let y = 20;
-          const imgWidth = 55;
-          const imgHeight = 70;
-
-          for (let i = 2; i < fotosParaPDF.length; i++) {
-            const item = fotosParaPDF[i];
-
-            doc.setDrawColor(220, 220, 220);
-            doc.rect(x, y, imgWidth, imgHeight + (item.obs ? 9 : 5));
-
-            doc.addImage(item.foto, 'JPEG', x + 1, y + 1, imgWidth - 2, imgHeight - 2);
-
-            doc.setFillColor(30, 41, 59);
-            doc.rect(x, y + imgHeight, imgWidth, 5, 'F');
-            doc.setTextColor(255, 255, 255);
-            doc.setFontSize(6);
-            doc.setFont('helvetica', 'bold');
-            doc.text(item.titulo.toUpperCase(), x + 2, y + imgHeight + 3.5);
-
-            if (item.obs) {
-              doc.setTextColor(60, 60, 60);
-              doc.setFontSize(5.5);
-              doc.setFont('helvetica', 'normal');
-              doc.text(`Obs: ${item.obs}`, x + 2, y + imgHeight + 8, { maxWidth: imgWidth - 4 });
-            }
-
-            x += imgWidth + 6;
-            if ((i - 1) % 3 === 0) {
-              x = 14;
-              y += imgHeight + (item.obs ? 14 : 10);
-            }
-
-            if (y > 210 && i < fotosParaPDF.length - 1) {
-              doc.addPage();
-              y = 20;
-              x = 14;
-            }
-          }
+        } catch (err) {
+          document.getElementById(itemId).innerHTML = `
+            <div>
+              <span class="badge bg-danger me-2">Erro de Rede</span>
+              <span class="text-danger small">${err.message}</span>
+            </div>
+          `;
         }
       }
 
-      // Salvar PDF
-      doc.save(`Avaliacao_Veicular_${placa}.pdf`);
+      btn.disabled = false;
+      btn.textContent = "Extrair Fotos e Salvar no Google Drive";
     }
   </script>
 </body>
