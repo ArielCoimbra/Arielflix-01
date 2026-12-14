@@ -19,7 +19,7 @@
         <span class="badge bg-dark">Ariel Unidas</span>
       </div>
       <p class="text-muted small mb-3">
-        Cole um ou mais links de laudos (um por linha). O sistema identifica a placa, cria a pasta no Google Drive e salva todas as fotos automaticamente.
+        Cole um ou mais links de laudos (um por linha). Todos são processados simultaneamente e salvos na pasta <strong>fOTOS</strong> do seu Google Drive.
       </p>
 
       <div class="mb-3">
@@ -27,12 +27,15 @@
         <textarea id="listaLinks" class="form-control" rows="6" placeholder="https://sv8.supervisao.com/Laudo/ImprimirFixo?IdLaudo=7272506E-D9AD-49CA-AF10-4B50018676DD&#10;https://sv8.supervisao.com/Laudo/ImprimirFixo?IdLaudo=..."></textarea>
       </div>
 
-      <button id="btnProcessar" class="btn btn-primary w-100 fw-semibold py-2" onclick="processarLote()">
-        Extrair Fotos e Salvar no Google Drive
+      <button id="btnProcessar" class="btn btn-primary w-100 fw-semibold py-2" onclick="processarTodosJuntos()">
+        Extrair Todos Juntos e Salvar no Google Drive
       </button>
 
       <div id="areaStatus" class="mt-4 d-none">
-        <h6 class="fw-bold mb-2">Resultado do Processamento:</h6>
+        <div class="d-flex justify-content-between align-items-center mb-2">
+          <h6 class="fw-bold mb-0">Resultado do Processamento:</h6>
+          <span id="contadorProgresso" class="badge bg-secondary">0 / 0 concluídos</span>
+        </div>
         <div id="listaResultados" class="list-group"></div>
       </div>
     </div>
@@ -41,7 +44,7 @@
   <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwbgIopm1hhghpTfnFR7STzeMsjWxXs26NPOnSfN15vjMXk7__d8gkpK0KBlmNje5T92Q/exec";
 
-    async function processarLote() {
+    async function processarTodosJuntos() {
       const texto = document.getElementById("listaLinks").value;
       const links = texto.split(/\r?\n/).map(l => l.trim()).filter(l => l.length > 0);
 
@@ -53,26 +56,33 @@
       const btn = document.getElementById("btnProcessar");
       const areaStatus = document.getElementById("areaStatus");
       const listaResultados = document.getElementById("listaResultados");
+      const contadorProgresso = document.getElementById("contadorProgresso");
+
+      let concluidos = 0;
+      const total = links.length;
 
       btn.disabled = true;
-      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Processando ${links.length} laudo(s)...`;
+      btn.innerHTML = `<span class="spinner-border spinner-border-sm me-2"></span>Processando ${total} laudo(s) simultaneamente...`;
       areaStatus.classList.remove("d-none");
+      contadorProgresso.textContent = `0 / ${total} concluídos`;
       listaResultados.innerHTML = "";
 
-      for (let i = 0; i < links.length; i++) {
-        const urlAtual = links[i];
-        const itemId = "res_" + i;
-
+      // Cria todos os cards na tela imediatamente
+      links.forEach((urlAtual, i) => {
         listaResultados.innerHTML += `
-          <div id="${itemId}" class="list-group-item d-flex justify-content-between align-items-center">
+          <div id="res_${i}" class="list-group-item d-flex justify-content-between align-items-center">
             <div class="text-truncate me-3" style="max-width: 75%;">
               <small class="text-muted d-block text-truncate">${urlAtual}</small>
-              <span class="fw-semibold text-secondary">Lendo laudo e extraindo fotos...</span>
+              <span class="fw-semibold text-secondary">Extraindo fotos em paralelo...</span>
             </div>
             <span class="spinner-border spinner-border-sm text-primary"></span>
           </div>
         `;
+      });
 
+      // Dispara todas as requisições ao mesmo tempo
+      const promessas = links.map(async (urlAtual, i) => {
+        const itemEl = document.getElementById("res_" + i);
         try {
           const resp = await fetch(WEB_APP_URL, {
             method: "POST",
@@ -81,7 +91,6 @@
           });
 
           const data = await resp.json();
-          const itemEl = document.getElementById(itemId);
 
           if (data.ok && data.resultados && data.resultados[0].status === "sucesso") {
             const r = data.resultados[0];
@@ -104,17 +113,22 @@
             `;
           }
         } catch (err) {
-          document.getElementById(itemId).innerHTML = `
+          itemEl.innerHTML = `
             <div>
               <span class="badge bg-danger me-2">Erro de Rede</span>
               <span class="text-danger small">${err.message}</span>
             </div>
           `;
+        } finally {
+          concluidos++;
+          contadorProgresso.textContent = `${concluidos} / ${total} concluídos`;
         }
-      }
+      });
+
+      await Promise.all(promessas);
 
       btn.disabled = false;
-      btn.textContent = "Extrair Fotos e Salvar no Google Drive";
+      btn.textContent = "Extrair Todos Juntos e Salvar no Google Drive";
     }
   </script>
 </body>
